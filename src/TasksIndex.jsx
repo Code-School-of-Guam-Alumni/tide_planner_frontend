@@ -1,12 +1,14 @@
-export function TasksIndex() {
+export function TasksIndex(props) {
   return (
     <div>
-      <h1>My tasks</h1>
-      <div className="card">
-        <h2>Finish the biology lab write-up</h2>
-        <p>Due 2026-12-01</p>
-        <p>Not done yet</p>
-      </div>
+      <h1>My tasks ({props.tasks.length})</h1>
+      {props.tasks.map((task) => (
+        <div key={task.id} className={task.done ? "card done" : "card"}>
+          <h2>{task.title}</h2>
+          <p>Due {task.due_on}</p>
+          <p>{task.done ? "Done" : "Not done yet"}</p>
+        </div>
+      ))}
     </div>
   );
 }
