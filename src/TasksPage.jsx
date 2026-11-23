@@ -12,7 +12,7 @@ export function TasksPage() {
   return (
     <main>
       <TasksNew />
-      <TasksIndex tasks={tasks} />
+      <TasksIndex tasksProp={tasks} />
       <TasksShow />
     </main>
   );
