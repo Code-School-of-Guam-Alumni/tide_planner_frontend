@@ -29,9 +29,10 @@ export function TasksPage() {
 
   const handleCreate = (params, successCallback) => {
     axios.post("/tasks", params).then((response) => {
-      const nextTasks = Array.from(tasks);
-      nextTasks.push(response.data);
-      setTasks(nextTasks);
+      // const nextTasks = Array.from(tasks);
+      // nextTasks.push(response.data);
+      // setTasks(nextTasks);
+      setTasks([...tasks, response.data]);
       successCallback();
       setCreateErrors([]);
     }).catch((error) => {
@@ -78,6 +79,17 @@ export function TasksPage() {
     });
   };
 
+  const handleDestroy = (id) => {
+    axios.delete(`/tasks/${id}`).then(() => {
+      const remainingTasks = tasks.filter((task) => task.id !== id);
+      setTasks(remainingTasks);
+      setIsTasksShowVisible(false);
+      setUpdateErrors([]);
+    }).catch((error) => {
+      setUpdateErrors([`Could not delete the task: ${error.message}`]);
+    });
+  };
+
   let tasksContent;
   if (loading) {
     tasksContent = <p className="muted">Loading tasks...</p>;
@@ -95,7 +107,7 @@ export function TasksPage() {
       })}
       {tasksContent}
       <Modal show={isTasksShowVisible} onClose={handleClose}>
-        <TasksShow task={currentTask} onUpdate={handleUpdate} />
+        <TasksShow task={currentTask} onUpdate={handleUpdate} onDestroy={handleDestroy} />
         {updateErrors.map((message) => {
           return <p key={message} className="error">{message}</p>;
         })}

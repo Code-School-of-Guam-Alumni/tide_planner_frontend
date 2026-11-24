@@ -5,6 +5,12 @@ export function TasksShow(props) {
     props.onUpdate(props.task.id, params);
   };
 
+  const handleDestroyClick = () => {
+    if (window.confirm("Delete this task?")) {
+      props.onDestroy(props.task.id);
+    }
+  };
+
   return (
     <div>
       <h2>Task details</h2>
@@ -21,6 +27,9 @@ export function TasksShow(props) {
         </label>
         <button type="submit">Update task</button>
       </form>
+      <button className="danger" onClick={handleDestroyClick}>
+        Delete task
+      </button>
     </div>
   );
 }
