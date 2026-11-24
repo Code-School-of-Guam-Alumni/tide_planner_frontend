@@ -19,7 +19,11 @@ export function TasksPage() {
       setTasks(response.data);
       setLoading(false);
     }).catch((error) => {
-      setError(`Could not load tasks: ${error.message}`);
+      if (error.response && error.response.status === 401) {
+        setError("The API says you're not logged in.");
+      } else {
+        setError(`Could not load tasks: ${error.message}`);
+      }
       setLoading(false);
     });
   };
