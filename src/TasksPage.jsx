@@ -8,6 +8,7 @@ export function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [createErrors, setCreateErrors] = useState([]);
 
   const handleIndex = () => {
     axios.get("/tasks").then((response) => {
@@ -22,6 +23,24 @@ export function TasksPage() {
 
   useEffect(handleIndex, []);
 
+  const handleCreate = (params, successCallback) => {
+    axios.post("/tasks", params).then((response) => {
+      const nextTasks = Array.from(tasks);
+      nextTasks.push(response.data);
+      setTasks(nextTasks);
+      successCallback();
+      setCreateErrors([]);
+    }).catch((error) => {
+      let messages = [`Could not save the task: ${error.message}`];
+      if (error.response) {
+        if (error.response.status === 422) {
+          messages = error.response.data.errors;
+        }
+      }
+      setCreateErrors(messages);
+    });
+  };
+
   let tasksContent;
   if (loading) {
     tasksContent = <p className="muted">Loading tasks...</p>;
@@ -33,7 +52,10 @@ export function TasksPage() {
 
   return (
     <main>
-      <TasksNew />
+      <TasksNew onCreate={handleCreate} />
+      {createErrors.map((message) => {
+        return <p key={message} className="error">{message}</p>;
+      })}
       {tasksContent}
       <TasksShow />
     </main>

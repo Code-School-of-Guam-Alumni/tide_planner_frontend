@@ -1,8 +1,19 @@
-export function TasksNew() {
+export function TasksNew(props) {
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const params = new FormData(form);
+    console.log(params.get("title"));
+    const resetForm = () => {
+      form.reset();
+    };
+    props.onCreate(params, resetForm);
+  };
+
   return (
     <div>
       <h2>New task</h2>
-      <form>
+      <form onSubmit={handleSubmit}>
         <label>
           Title
           <input name="title" type="text" />
