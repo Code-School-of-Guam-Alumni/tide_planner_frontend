@@ -1,8 +1,8 @@
-export function TasksIndex(props) {
+export function TasksIndex({ tasks, onShow }) {
   return (
     <div>
-      <h1>My tasks ({props.tasksProp.length})</h1>
-      {props.tasksProp.map((task) => {
+      <h1>My tasks ({tasks.length})</h1>
+      {tasks.map((task) => {
         let statusText;
         if (task.done) {
           statusText = "Done";
@@ -10,7 +10,7 @@ export function TasksIndex(props) {
           statusText = "Not done yet";
         }
         const showThisTask = () => {
-          props.onShow(task);
+          onShow(task);
         };
         return (
           <div key={task.id} className="card">

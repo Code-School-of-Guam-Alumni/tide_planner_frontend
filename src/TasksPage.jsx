@@ -16,7 +16,6 @@ export function TasksPage() {
 
   const handleIndex = () => {
     axios.get("/tasks").then((response) => {
-      console.log(response.data);
       setTasks(response.data);
       setLoading(false);
     }).catch((error) => {
@@ -29,9 +28,6 @@ export function TasksPage() {
 
   const handleCreate = (params, successCallback) => {
     axios.post("/tasks", params).then((response) => {
-      // const nextTasks = Array.from(tasks);
-      // nextTasks.push(response.data);
-      // setTasks(nextTasks);
       setTasks([...tasks, response.data]);
       successCallback();
       setCreateErrors([]);
@@ -96,7 +92,7 @@ export function TasksPage() {
   } else if (error) {
     tasksContent = <p className="error">{error}</p>;
   } else {
-    tasksContent = <TasksIndex tasksProp={tasks} onShow={handleShow} />;
+    tasksContent = <TasksIndex tasks={tasks} onShow={handleShow} />;
   }
 
   return (

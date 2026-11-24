@@ -3,7 +3,6 @@ export function TasksNew(props) {
     event.preventDefault();
     const form = event.target;
     const params = new FormData(form);
-    console.log(params.get("title"));
     const resetForm = () => {
       form.reset();
     };
