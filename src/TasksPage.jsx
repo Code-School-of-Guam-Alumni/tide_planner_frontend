@@ -12,6 +12,7 @@ export function TasksPage() {
   const [createErrors, setCreateErrors] = useState([]);
   const [isTasksShowVisible, setIsTasksShowVisible] = useState(false);
   const [currentTask, setCurrentTask] = useState(null);
+  const [updateErrors, setUpdateErrors] = useState([]);
 
   const handleIndex = () => {
     axios.get("/tasks").then((response) => {
@@ -47,10 +48,34 @@ export function TasksPage() {
   const handleShow = (task) => {
     setCurrentTask(task);
     setIsTasksShowVisible(true);
+    setUpdateErrors([]);
   };
 
   const handleClose = () => {
     setIsTasksShowVisible(false);
+  };
+
+  const handleUpdate = (id, params) => {
+    axios.patch(`/tasks/${id}`, params).then((response) => {
+      const updatedTask = response.data;
+      const nextTasks = tasks.map((task) => {
+        if (task.id === updatedTask.id) {
+          return updatedTask;
+        }
+        return task;
+      });
+      setTasks(nextTasks);
+      setIsTasksShowVisible(false);
+      setUpdateErrors([]);
+    }).catch((error) => {
+      let messages = [`Could not update the task: ${error.message}`];
+      if (error.response) {
+        if (error.response.status === 422) {
+          messages = error.response.data.errors;
+        }
+      }
+      setUpdateErrors(messages);
+    });
   };
 
   let tasksContent;
@@ -70,7 +95,10 @@ export function TasksPage() {
       })}
       {tasksContent}
       <Modal show={isTasksShowVisible} onClose={handleClose}>
-        <TasksShow task={currentTask} />
+        <TasksShow task={currentTask} onUpdate={handleUpdate} />
+        {updateErrors.map((message) => {
+          return <p key={message} className="error">{message}</p>;
+        })}
       </Modal>
     </main>
   );
