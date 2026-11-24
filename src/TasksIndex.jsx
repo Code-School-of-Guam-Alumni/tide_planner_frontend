@@ -9,11 +9,17 @@ export function TasksIndex(props) {
         } else {
           statusText = "Not done yet";
         }
+        const showThisTask = () => {
+          props.onShow(task);
+        };
         return (
           <div key={task.id} className="card">
             <h2>{task.title}</h2>
             <p>Due {task.due_on}</p>
             <p>{statusText}</p>
+            <button className="secondary" onClick={showThisTask}>
+              Edit
+            </button>
           </div>
         );
       })}

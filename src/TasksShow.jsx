@@ -1,8 +1,9 @@
-export function TasksShow() {
+export function TasksShow(props) {
   return (
     <div>
       <h2>Task details</h2>
-      <p className="muted">Click a task to see its details here.</p>
+      <p>{props.task.title}</p>
+      <p>Due {props.task.due_on}</p>
     </div>
   );
 }

@@ -3,12 +3,15 @@ import { useState, useEffect } from "react";
 import { TasksIndex } from "./TasksIndex";
 import { TasksNew } from "./TasksNew";
 import { TasksShow } from "./TasksShow";
+import { Modal } from "./Modal";
 
 export function TasksPage() {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [createErrors, setCreateErrors] = useState([]);
+  const [isTasksShowVisible, setIsTasksShowVisible] = useState(false);
+  const [currentTask, setCurrentTask] = useState(null);
 
   const handleIndex = () => {
     axios.get("/tasks").then((response) => {
@@ -41,13 +44,22 @@ export function TasksPage() {
     });
   };
 
+  const handleShow = (task) => {
+    setCurrentTask(task);
+    setIsTasksShowVisible(true);
+  };
+
+  const handleClose = () => {
+    setIsTasksShowVisible(false);
+  };
+
   let tasksContent;
   if (loading) {
     tasksContent = <p className="muted">Loading tasks...</p>;
   } else if (error) {
     tasksContent = <p className="error">{error}</p>;
   } else {
-    tasksContent = <TasksIndex tasksProp={tasks} />;
+    tasksContent = <TasksIndex tasksProp={tasks} onShow={handleShow} />;
   }
 
   return (
@@ -57,7 +69,9 @@ export function TasksPage() {
         return <p key={message} className="error">{message}</p>;
       })}
       {tasksContent}
-      <TasksShow />
+      <Modal show={isTasksShowVisible} onClose={handleClose}>
+        <TasksShow task={currentTask} />
+      </Modal>
     </main>
   );
 }
