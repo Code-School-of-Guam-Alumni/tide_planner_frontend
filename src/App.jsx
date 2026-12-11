@@ -4,6 +4,7 @@ import { Header } from "./Header";
 import { TasksPage } from "./TasksPage";
 import { Footer } from "./Footer";
 import { LoginForm } from "./LoginForm";
+import { SignupForm } from "./SignupForm";
 
 axios.defaults.baseURL = "http://localhost:3000/api/v1";
 
@@ -25,7 +26,12 @@ function App() {
   if (isLoggedIn) {
     content = <TasksPage />;
   } else {
-    content = <LoginForm onLogin={handleLogin} />;
+    content = (
+      <div>
+        <LoginForm onLogin={handleLogin} />
+        <SignupForm />
+      </div>
+    );
   }
 
   return (
