@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Header } from "./Header";
 import { TasksPage } from "./TasksPage";
 import { Footer } from "./Footer";
@@ -15,12 +15,34 @@ if (token) {
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(token !== null);
+  const [currentUser, setCurrentUser] = useState(null);
 
   const handleLogin = (jwt) => {
     localStorage.setItem("token", jwt);
     axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
     setIsLoggedIn(true);
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    delete axios.defaults.headers.common["Authorization"];
+    setIsLoggedIn(false);
+    setCurrentUser(null);
+  };
+
+  const handleMe = () => {
+    if (isLoggedIn) {
+      axios.get("/me").then((response) => {
+        setCurrentUser(response.data);
+      }).catch((error) => {
+        if (error.response && error.response.status === 401) {
+          handleLogout();
+        }
+      });
+    }
+  };
+
+  useEffect(handleMe, [isLoggedIn]);
 
   let content;
   if (isLoggedIn) {
@@ -36,7 +58,7 @@ function App() {
 
   return (
     <div>
-      <Header />
+      <Header currentUser={currentUser} onLogout={handleLogout} />
       {content}
       <Footer />
     </div>
