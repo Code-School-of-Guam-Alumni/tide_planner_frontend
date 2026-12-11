@@ -6,7 +6,7 @@ import { Footer } from "./Footer";
 import { LoginForm } from "./LoginForm";
 import { SignupForm } from "./SignupForm";
 
-axios.defaults.baseURL = "http://localhost:3000/api/v1";
+axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:3000/api/v1";
 
 const token = localStorage.getItem("token");
 if (token) {
