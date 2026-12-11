@@ -1,21 +1,37 @@
 import axios from "axios";
+import { useState } from "react";
 import { Header } from "./Header";
 import { TasksPage } from "./TasksPage";
 import { Footer } from "./Footer";
+import { LoginForm } from "./LoginForm";
 
 axios.defaults.baseURL = "http://localhost:3000/api/v1";
 
-// For now we borrow a token from HTTPie. The login lessons replace this.
 const token = localStorage.getItem("token");
 if (token) {
   axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
 }
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(token !== null);
+
+  const handleLogin = (jwt) => {
+    localStorage.setItem("token", jwt);
+    axios.defaults.headers.common["Authorization"] = `Bearer ${jwt}`;
+    setIsLoggedIn(true);
+  };
+
+  let content;
+  if (isLoggedIn) {
+    content = <TasksPage />;
+  } else {
+    content = <LoginForm onLogin={handleLogin} />;
+  }
+
   return (
     <div>
       <Header />
-      <TasksPage />
+      {content}
       <Footer />
     </div>
   );
